@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.0](https://github.com/OSHCO/adfs/compare/v3.0.0...v4.0.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** PHP 8.1 and 8.2 are no longer supported. PHP 8.3 or later is required.
+
+### Bug Fixes
+
+* **deps:** require robrichards/xmlseclibs ^5.0.3 to clear security advisories ([1890953](https://github.com/OSHCO/adfs/commit/189095325a9ad613f6b989ba24d49d44deba5c81))
+
 ## [3.0.0](https://github.com/OSHCO/adfs/compare/v2.0.3...v3.0.0) (2026-11-12)
 
 
