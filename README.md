@@ -4,12 +4,12 @@ A PHP library that provides ADFS (Active Directory Federation Services) single s
 
 ## Requirements
 
-- PHP 8.1 or later, with the `dom` and `openssl` extensions
+- PHP 8.3 or later, with the `dom` and `openssl` extensions
 - [WebFiori HTTP](https://github.com/WebFiori/http) 6.0+
 - [WebFiori UI](https://github.com/WebFiori/ui) 4.0+
 - [WebFiori File](https://github.com/WebFiori/file) 2.1+
 - [WebFiori JsonX](https://github.com/WebFiori/jsonx) 5.0+
-- [xmlseclibs](https://github.com/robrichards/xmlseclibs) 3.1.5 (installed automatically, used to verify XML signatures)
+- [xmlseclibs](https://github.com/robrichards/xmlseclibs) 5.0.3 or later (installed automatically, used to verify XML signatures)
 
 ## Installation
 

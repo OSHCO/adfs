@@ -356,6 +356,9 @@ class ADFSResponseValidator {
 
         try {
             $dsig = new XMLSecurityDSig();
+            // xmlseclibs keeps its own allow-lists; give it the same ones
+            // checkSignedInfo() enforced so both layers agree.
+            [$dsig->allowedSignatureAlgorithms, $dsig->allowedDigestAlgorithms] = $this->allowedAlgorithms();
             $dsig->idKeys = ['ID'];
             // Set the node directly: locateSignature() searches descendants and
             // would return the Assertion's signature when checking the Response.
@@ -391,6 +394,25 @@ class ADFSResponseValidator {
     }
 
     /**
+     * Returns the signature and digest algorithms a signature may use.
+     *
+     * SHA-1 based algorithms are included only when SHA-1 is allowed.
+     *
+     * @return array The signature algorithm URIs, then the digest algorithm URIs.
+     */
+    private function allowedAlgorithms(): array {
+        $signatures = [XMLSecurityKey::RSA_SHA256, XMLSecurityKey::RSA_SHA384, XMLSecurityKey::RSA_SHA512];
+        $digests = [XMLSecurityDSig::SHA256, XMLSecurityDSig::SHA384, XMLSecurityDSig::SHA512];
+
+        if ($this->allowSha1) {
+            $signatures[] = XMLSecurityKey::RSA_SHA1;
+            $digests[] = XMLSecurityDSig::SHA1;
+        }
+
+        return [$signatures, $digests];
+    }
+
+    /**
      * Checks the SignedInfo of a signature against the allowed structure and
      * algorithms.
      *
@@ -411,13 +433,7 @@ class ADFSResponseValidator {
             $fail('Canonicalization method is not allowed.');
         }
         $signatureAlgorithm = $xpath->evaluate('string(ds:SignatureMethod/@Algorithm)', $signedInfo);
-        $allowedSignatures = [XMLSecurityKey::RSA_SHA256, XMLSecurityKey::RSA_SHA384, XMLSecurityKey::RSA_SHA512];
-        $allowedDigests = [XMLSecurityDSig::SHA256, XMLSecurityDSig::SHA384, XMLSecurityDSig::SHA512];
-
-        if ($this->allowSha1) {
-            $allowedSignatures[] = XMLSecurityKey::RSA_SHA1;
-            $allowedDigests[] = XMLSecurityDSig::SHA1;
-        }
+        [$allowedSignatures, $allowedDigests] = $this->allowedAlgorithms();
 
         if (!in_array($signatureAlgorithm, $allowedSignatures, true)) {
             $fail('Signature algorithm is not allowed: '.$signatureAlgorithm);
